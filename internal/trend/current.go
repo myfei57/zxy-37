@@ -29,7 +29,7 @@ func (m *Manager) Update(deviceID string, score Score) {
 func (m *Manager) Current(deviceID string) (Score, bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	score, ok := m.cache[deviceID]
+	score, ok := m.latest[deviceID]
 	return score, ok
 }
 
