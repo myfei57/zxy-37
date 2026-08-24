@@ -11,12 +11,12 @@ func (m *Manager) Rollover(scope string) (CycleState, error) {
 	m.cycles[scope] = next
 	m.mu.Unlock()
 
-	released, err := m.store.ActiveReserved(scope)
-	if err != nil {
+	// Release every active reservation carried over from the previous cycle
+	// so the next cycle starts with the full limit available. Without this
+	// call the old cycle's bookings keep counting against capacity and the
+	// usable space shrinks further every week.
+	if _, err := m.store.ResetCycleReservations(scope, next); err != nil {
 		return CycleState{}, err
-	}
-	if released < 0 {
-		released = 0
 	}
 	return m.State(scope)
 }
