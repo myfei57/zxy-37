@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>特征窗口 - PredMain</title>
+  <style>
+    body { font-family: "Microsoft YaHei", sans-serif; margin: 24px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+    th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+    th { background: #f0f4f8; }
+  </style>
+</head>
+<body>
+  <h1>特征窗口</h1>
+  <p>最近提取的特征批次：RMS、峰值、采样率与窗口跨度。</p>
+  <table id="features">
+    <thead>
+      <tr><th>设备</th><th>窗口</th><th>RMS</th><th>峰值</th><th>采样率</th><th>点数</th><th>跨度(秒)</th><th>时间</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <script>
+    async function load() {
+      const rows = await (await fetch('/api/features')).json();
+      const tbody = document.querySelector('#features tbody');
+      tbody.innerHTML = '';
+      for (const f of rows.slice(0, 50)) {
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + f.device_id + '</td>' +
+          '<td>' + f.window + '</td>' +
+          '<td>' + f.rms.toFixed(3) + '</td>' +
+          '<td>' + f.peak.toFixed(3) + '</td>' +
+          '<td>' + f.sample_rate + '</td>' +
+          '<td>' + f.count + '</td>' +
+          '<td>' + f.span_seconds.toFixed(2) + '</td>' +
+          '<td>' + new Date(f.at).toLocaleString() + '</td>';
+        tbody.appendChild(tr);
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
