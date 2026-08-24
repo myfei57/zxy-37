@@ -22,6 +22,9 @@ func (m *Manager) Publish(version string, coef []float64, bias float64) (*Model,
 		PublishedAt:  time.Now().UTC(),
 	}
 	m.models[version] = mod
+	// Promote to the active scoring model in-memory too: Active()/Score() read
+	// m.active, so it must point at the freshly published model before unlock.
+	m.active = mod
 	m.mu.Unlock()
 	if err := m.persist(mod, true); err != nil {
 		return nil, err

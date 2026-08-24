@@ -15,7 +15,18 @@ type Scorer interface {
 // active model is looked up on every call so a freshly published model takes
 // effect immediately.
 func (e *Engine) Score(features []float64) (model.ScoreResult, error) {
-	active := e.active
+	if e.scorer == nil {
+		active := e.active
+		if active == nil {
+			return model.ScoreResult{}, model.ErrNoActiveModel
+		}
+		return model.ScoreResult{
+			Version: active.Version,
+			Value:   active.Score(features),
+			At:      time.Now().UTC(),
+		}, nil
+	}
+	active := e.scorer.Active()
 	if active == nil {
 		return model.ScoreResult{}, model.ErrNoActiveModel
 	}
