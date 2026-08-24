@@ -65,8 +65,11 @@ func (m *Manager) CompleteRetrain(run *TrainingRun) error {
 	run.Model.Active = true
 	run.Done = true
 	m.training = nil
+	// Promote the completed candidate to the active scoring model in-memory so
+	// Active()/Score() read the new version immediately, mirroring Publish.
+	m.active = run.Model
 	m.mu.Unlock()
-	if err := m.persist(run.Model, false); err != nil {
+	if err := m.persist(run.Model, true); err != nil {
 		return err
 	}
 	if m.switcher != nil {
