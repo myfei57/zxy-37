@@ -43,12 +43,17 @@ func (s *Suppressor) IsSuppressed(deviceID, ruleID string, now time.Time) bool {
 	return true
 }
 
-// ClearDevice removes every suppression entry of one device, called when the
-// device recovers so a genuine new alarm can fire again.
+// ClearDevice removes every suppression entry of one device across all rules,
+// called when the device recovers so a genuine new alarm can fire again.
 func (s *Suppressor) ClearDevice(deviceID string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	delete(s.entries["vib-high"], deviceID)
+	for ruleID, devices := range s.entries {
+		delete(devices, deviceID)
+		if len(devices) == 0 {
+			delete(s.entries, ruleID)
+		}
+	}
 }
 
 // Snapshot returns the suppressed rules of one device.
