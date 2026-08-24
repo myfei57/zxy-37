@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>设备台账 - PredMain</title>
+  <style>
+    body { font-family: "Microsoft YaHei", sans-serif; margin: 24px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+    th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+    th { background: #f0f4f8; }
+    .badge { padding: 2px 8px; border-radius: 10px; color: #fff; }
+    .online { background: #2e7d32; }
+    .degrading { background: #ef6c00; }
+    .alert { background: #c62828; }
+    .maintenance { background: #455a64; }
+  </style>
+</head>
+<body>
+  <h1>设备台账</h1>
+  <div id="lines"></div>
+  <table id="devices">
+    <thead>
+      <tr><th>设备</th><th>产线</th><th>状态</th><th>校准</th><th>操作</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <script>
+    async function load() {
+      const ns = await (await fetch('/api/ns')).json();
+      document.getElementById('lines').textContent =
+        '车间/产线: ' + ns.lines.map(l => l.workshop + '/' + l.name).join('、');
+      const rows = await (await fetch('/api/devices')).json();
+      const tbody = document.querySelector('#devices tbody');
+      tbody.innerHTML = '';
+      for (const d of rows) {
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + d.name + '</td>' +
+          '<td>' + d.line_id + '</td>' +
+          '<td><span class="badge ' + d.status + '">' + d.status + '</span></td>' +
+          '<td>' + (d.calibrated_at ? new Date(d.calibrated_at).toLocaleString() : '-') + '</td>' +
+          '<td><button onclick="recover(\'' + d.id + '\')">恢复</button> ' +
+          '<button onclick="calibrate(\'' + d.id + '\')">校准</button></td>';
+        tbody.appendChild(tr);
+      }
+    }
+    async function recover(id) {
+      await fetch('/api/devices/recover', { method: 'POST',
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify({device_id: id}) });
+      load();
+    }
+    async function calibrate(id) {
+      await fetch('/api/devices/calibrate', { method: 'POST',
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify({device_id: id}) });
+      load();
+    }
+    load();
+  </script>
+</body>
+</html>
