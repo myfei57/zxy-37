@@ -14,5 +14,10 @@ func (m *Manager) SwitchRate(deviceID string, rate float64) error {
 		return ErrNoSensor
 	}
 	s.Rate = rate
+	// Propagate the new rate to the sampling cycle so feature windows parse
+	// the correct time span after the switch instead of the stale attach rate.
+	if st, ok := m.cycles[deviceID]; ok {
+		st.rate = rate
+	}
 	return nil
 }

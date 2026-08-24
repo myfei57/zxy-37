@@ -46,6 +46,10 @@ func (w *WindowManager) Sync(deviceID string) error {
 	defer w.mu.Unlock()
 	info := w.cycles.CurrentCycle(deviceID)
 	state := w.byDevice[deviceID]
+	// Always adopt the cycle's current rate, even when the cycle number is
+	// unchanged: SwitchRate may have updated the rate since the last sync, and
+	// the window must parse readings with the rate now in effect.
+	state.Rate = info.Rate
 	if info.Number != state.Cycle || info.Boundary.After(state.Boundary) {
 		readings, err := w.cycles.Readings(deviceID, info.Number)
 		if err != nil {
@@ -56,6 +60,7 @@ func (w *WindowManager) Sync(deviceID string) error {
 		state.Readings = readings
 		w.byDevice[deviceID] = state
 	}
+	w.byDevice[deviceID] = state
 	return nil
 }
 
