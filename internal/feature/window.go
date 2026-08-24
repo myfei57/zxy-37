@@ -46,7 +46,11 @@ func (w *WindowManager) Sync(deviceID string) error {
 	defer w.mu.Unlock()
 	info := w.cycles.CurrentCycle(deviceID)
 	state := w.byDevice[deviceID]
-	if info.Boundary.After(state.Boundary) {
+	// Advance on a newer cycle number (authoritative) or, as a fallback, on a
+	// newer boundary. Relying on the boundary alone left the window stuck on the
+	// first completed cycle: CompleteCycle stamps the boundary once, so later
+	// cycles never looked "newer" and the window lagged one cycle behind.
+	if info.Number > state.Cycle || info.Boundary.After(state.Boundary) {
 		readings, err := w.cycles.Readings(deviceID, info.Number)
 		if err != nil {
 			return err
