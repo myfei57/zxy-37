@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>健康评分模型 - PredMain</title>
+  <style>
+    body { font-family: "Microsoft YaHei", sans-serif; margin: 24px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+    th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+    th { background: #f0f4f8; }
+  </style>
+</head>
+<body>
+  <h1>健康评分模型</h1>
+  <p>活跃模型：<span id="active">-</span></p>
+  <table id="models">
+    <thead>
+      <tr><th>版本</th><th>系数</th><th>偏置</th><th>状态</th><th>发布时间</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <script>
+    async function load() {
+      const data = await (await fetch('/api/models')).json();
+      document.getElementById('active').textContent = data.active;
+      const tbody = document.querySelector('#models tbody');
+      tbody.innerHTML = '';
+      for (const m of data.models) {
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + m.version + '</td>' +
+          '<td>[' + m.coefficients.join(', ') + ']</td>' +
+          '<td>' + m.bias + '</td>' +
+          '<td>' + (m.active ? '活跃' : m.ready ? '就绪' : '训练中') + '</td>' +
+          '<td>' + new Date(m.published_at).toLocaleString() + '</td>';
+        tbody.appendChild(tr);
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
