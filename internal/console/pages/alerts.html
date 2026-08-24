@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>告警中心 - PredMain</title>
+  <style>
+    body { font-family: "Microsoft YaHei", sans-serif; margin: 24px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+    th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+    th { background: #f0f4f8; }
+    .critical { color: #c62828; font-weight: bold; }
+    .warning { color: #ef6c00; }
+  </style>
+</head>
+<body>
+  <h1>告警中心</h1>
+  <table id="alerts">
+    <thead>
+      <tr><th>设备</th><th>规则</th><th>级别</th><th>严重度</th><th>时间</th><th>状态</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <script>
+    async function load() {
+      const data = await (await fetch('/api/alerts')).json();
+      const tbody = document.querySelector('#alerts tbody');
+      tbody.innerHTML = '';
+      for (const a of data.alerts.slice(0, 50)) {
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + a.device_id + '</td>' +
+          '<td>' + a.rule_id + '</td>' +
+          '<td>' + a.level + '</td>' +
+          '<td class="' + a.severity + '">' + a.severity + '</td>' +
+          '<td>' + new Date(a.raised_at).toLocaleString() + '</td>' +
+          '<td>' + (a.resolved ? '已恢复' : '未恢复') + '</td>';
+        tbody.appendChild(tr);
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
