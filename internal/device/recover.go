@@ -15,7 +15,7 @@ func (m *Manager) Recover(id string) error {
 	m.mu.Unlock()
 
 	if hooks.Alerts != nil {
-		hooks.Alerts.OnDeviceRecovered(dev.SensorID)
+		hooks.Alerts.OnDeviceRecovered(id)
 	}
 	return nil
 }
