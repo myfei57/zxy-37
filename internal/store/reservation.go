@@ -71,6 +71,7 @@ func (s *Store) ResetCycleReservations(scope string, nextCycle string) (int, err
 	for i := range rows {
 		if rows[i].Scope == scope && rows[i].Active {
 			released += rows[i].Amount
+			rows[i].Active = false
 			rows[i].Cycle = nextCycle
 		}
 	}
