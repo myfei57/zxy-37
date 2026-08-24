@@ -39,7 +39,7 @@ func NewAdvisor(trends TrendSource, st *store.Store) *Advisor {
 // It must read the live score so a fresh critical value never produces an
 // outdated "healthy" suggestion.
 func (a *Advisor) Advise(deviceID string) (Advice, error) {
-	score, ok := a.trends.Snapshot(deviceID)
+	score, ok := a.trends.Current(deviceID)
 	if !ok {
 		return Advice{}, ErrNoScore
 	}
